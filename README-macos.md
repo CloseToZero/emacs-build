@@ -14,8 +14,9 @@ recipe has its own patch selection and release workflow separate from Windows.
   threads, native file notifications, Cocoa rendering and native fullscreen.
 - The three Emacs Plus Cocoa patches: system appearance notifications, refreshed
   NS color names, and optional rounded undecorated frames.
-- Ten shared downstream correctness/performance fixes, including redisplay progress (0038),
-  overlay-tail backward motion (0040), and SQLite parameter ownership (0041).
+- Eleven shared downstream correctness/performance fixes, including redisplay progress (0038),
+  overlay-tail backward motion (0040), SQLite parameter ownership (0041), and backward
+  motion past wrapped overlay text (0042).
 - No MPS/IGC, Xwidgets, DBus, ImageMagick, Windows-specific patches, suppressed
   compilation errors or LEIM omission. See [patch provenance](patches/macos/README.md).
 
@@ -129,7 +130,7 @@ Full acceptance verifies a relocated ZIP extraction with:
   libxml, module loading, process completion, and required feature availability. The SQLite
   binding checks verify that deferred statements keep the original text and BLOB values after
   the original strings are overwritten and garbage collection runs.
-- Nine graphical redisplay/motion ERTs, Cocoa appearance/round-frame and image
+- Ten graphical redisplay/motion ERTs, Cocoa appearance/round-frame and image
   checks, plus a separate post-redisplay timer. No graphical skips are accepted.
 - The native client launcher creates a frame in an owned, uniquely named GUI
   server, without connecting to an existing editor.

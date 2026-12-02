@@ -15,9 +15,13 @@ import sources
 class MacOSRecipeTests(unittest.TestCase):
     def test_locked_selection(self):
         items = build.patch_inventory()
-        self.assertEqual(len(items), 13)
+        self.assertEqual(len(items), 14)
         self.assertIn("patches/emacs/0041-Copy-SQLite-text-and-blob-parameters.patch",
                       [p["path"] for p in items])
+        paths = [p["path"] for p in items]
+        tail_motion = "patches/emacs/0040-Keep-backward-screen-line-motion-past-overlay-tails.patch"
+        wrapped_motion = "patches/emacs/0042-Accept-backward-motion-past-virtual-screen-lines.patch"
+        self.assertLess(paths.index(tail_motion), paths.index(wrapped_motion))
         self.assertEqual(sum(p["path"].startswith("patches/macos/") for p in items), 3)
         self.assertFalse(any(p["path"].split("/")[-1].startswith(("0001-", "0008-", "0025-")) for p in items))
 

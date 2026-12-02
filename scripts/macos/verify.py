@@ -154,8 +154,9 @@ int emacs_module_init(struct emacs_runtime *runtime) {
     if "post-redisplay timer serviced" not in progress:
         raise RuntimeError("Graphical tests did not return to the event loop")
     messages = (state / "ert.log").read_text()
-    if "11 results as expected" not in messages or "0 unexpected" not in messages:
-        raise RuntimeError("Graphical ERT suite did not complete all 11 expected tests")
+    graphical_erts = 12
+    if f"{graphical_erts} results as expected" not in messages or "0 unexpected" not in messages:
+        raise RuntimeError(f"Graphical ERT suite did not complete all {graphical_erts} expected tests")
     verify_client(app, sandbox, env, state, init)
     # Actual verification of a TLS connection using system trust, no Cellar CA.
     tls = '(progn (require (quote url)) (require (quote gnutls)) (let ((url-request-timeout 30) (gnutls-verify-error t)) (with-current-buffer (or (url-retrieve-synchronously "https://elpa.gnu.org/" t t 30) (error "No HTTPS response")) (goto-char (point-min)) (unless (looking-at "HTTP/[0-9.]+ 200") (error "Unexpected HTTPS response")))))'
@@ -167,7 +168,7 @@ int emacs_module_init(struct emacs_runtime *runtime) {
     if identity != product_identity():
         raise RuntimeError("Product changed during verification")
     result = {"success": True, "identity": identity, "state": str(state), "archive_sha256": digest(archive),
-              "batch_erts": 7, "sqlite_binding_erts": 2, "quick_aot_erts": 3, "graphical_erts": 11,
+              "batch_erts": 7, "sqlite_binding_erts": 2, "quick_aot_erts": 3, "graphical_erts": graphical_erts,
               "runtime": json.loads((state / "runtime.json").read_text()),
               "post_redisplay_timer": True, "https_system_trust": True, "native_client_launch": True, "gui_tool_paths": True,
               "sandbox_denied": blocked, "zip_round_trip": True,

@@ -14,7 +14,7 @@ Run `bash scripts/tests/test-patches.sh` to check selection, order, failure prop
 
 ## Retained behavior
 
-The series contains 25 unchanged existing payloads plus downstream patches 0038 through 0041,
+The series contains 25 unchanged existing payloads plus downstream patches 0038 through 0042,
 in dependency order.
 In particular, it retains:
 
@@ -43,6 +43,9 @@ In particular, it retains:
   [SQLite binding checks](../scripts/tests/sqlite-binding-tests.el) against the relocated
   `bin/emacs.exe` with a disposable home and init directory. Load the test file under
   `--batch -Q` and invoke `-f ert-run-tests-batch-and-exit`.
+- 0042: accept a backward screen-line retry that crosses extra virtual rows and moves point.
+  This complements 0040 by covering wrapped overlay strings inside the buffer; see the
+  [graphical redisplay checks](../scripts/tests/README-redisplay.md).
 
 The long-path and timer contracts and tests are documented in
 [`README-w32-long-path.md`](../scripts/tests/README-w32-long-path.md) and

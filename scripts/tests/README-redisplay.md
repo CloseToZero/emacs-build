@@ -18,6 +18,13 @@ can absorb the previous-line candidate at the end of a buffer. The fix uses the 
 raw line boundary before counting steps and preserves the screen-line scan for wrapped source.
 The reproduction uses only ordinary Emacs buffers and overlays; it needs neither Evil nor Agent.
 
+Patch `0042-Accept-backward-motion-past-virtual-screen-lines.patch` covers a different case: a
+`before-string` anchored inside the buffer can wrap across multiple screen rows without a
+newline. If the original goal column lands at the same buffer position, the existing retry
+without the goal column can reach an earlier position by crossing more rows than requested.
+That is a successful move, not a buffer boundary. The regression uses `previous-line` from the
+wrapped anchor, checks that it can continue upward, and checks the real beginning of the buffer.
+
 From PowerShell at the build-repository root:
 
 ```powershell
@@ -53,7 +60,7 @@ Successful ERT completion is followed by a separate timer callback, proving that
 continues after redisplay. No skipped graphical cases are accepted as a passing run.
 The motion cases check a virtual tail with one, several, or wrapped display rows, the actual
 Previous Line command, counted motion, a wrapped preceding source line, narrowing and genuine
-buffer edges.
+buffer edges, plus a wrapped overlay in the middle of the buffer.
 
 This does not guarantee termination of arbitrary mutating Lisp scroll hooks, make an arbitrarily
 large display prefix fit into a small input window, or replace viewport-specific layout design.

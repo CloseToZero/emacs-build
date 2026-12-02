@@ -216,6 +216,35 @@
       (should (equal (redisplay-tests--motion-from (point-max) -1) (list -1 second)))
       (should (equal (redisplay-tests--motion-from (point-max) -2) (list -2 (point-min)))))))
 
+(ert-deftest redisplay-tests-backward-motion-past-wrapped-before-string ()
+  (skip-unless (display-graphic-p))
+  (redisplay-tests--with-window
+    (insert "Earlier source row\n")
+    (let ((heading (point)))
+      (insert "Work: ")
+      (let* ((anchor (point))
+             (overlay (make-overlay anchor anchor))
+             (width (window-body-width)))
+        (insert "\nFollowing source row\nLast source row\n")
+        ;; This is one string without a newline.  Its second screen row is
+        ;; virtual; both parts of the string share the same buffer position.
+        (overlay-put overlay 'before-string
+                     (string-join (make-list (/ (* 3 width) 16) "summary") " "))
+        (goto-char anchor)
+        (recenter nil)
+        (redisplay t)
+        (should (> (cdr (posn-x-y (posn-at-point anchor)))
+                   (cdr (posn-x-y (posn-at-point heading)))))
+        (let ((line-move-visual t) (goal-column nil)
+              (this-command 'previous-line) (last-command nil))
+          (call-interactively #'previous-line)
+          (should (= (point) heading))
+          (redisplay t)
+          (call-interactively #'previous-line)
+          (should (= (line-beginning-position) (point-min)))
+          (redisplay t)
+          (should-error (call-interactively #'previous-line) :type 'beginning-of-buffer))))))
+
 (setq frame-title-format "ISOLATED native redisplay tests"
       inhibit-startup-screen t)
 (set-face-attribute 'default nil :family "IBM Plex Mono" :height 120)

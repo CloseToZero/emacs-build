@@ -266,7 +266,8 @@ function action3_package_deps ()
     # Collect the list of packages required for running Emacs, gather the files
     # from those packages and compress them into $emacs_depsfile
     #
-    package_dependencies "$emacs_depsfile" "`emacs_dependencies`"
+    package_dependencies "$emacs_depsfile" "`emacs_dependencies`" || return 1
+    bash "$emacs_build_root/scripts/package-gcc-sysroot.sh" "$emacs_depsfile"
 }
 
 function write_source_info ()

@@ -157,6 +157,21 @@ The tool produces zip files that are stored in `./zips` and can be uncompressed 
 - `emacs-xx-xxxx-full.zip` is a complete Emacs installation, with the optional libraries and all extensions (pdf-tools, mu, etc) you mentioned in the command line.
 - `pdf-tools-xxxx.zip` and others are the Zip files for the extensions. They can be unpacked inside an Emacs installation, but may assume that 'deps' have also been unpacked.
 
+Full Windows GCC packages can be extracted under any directory name, including one with spaces.
+The dependency ZIP supplies a GCC driver spec when MSYS2 uses the installation prefix as its
+sysroot. Both C and C++ then find the bundled headers without Emacs configuration or global
+environment changes; an explicit `--sysroot` still takes precedence.
+
+Before publishing a full Windows GCC ZIP, run the following from Windows with Python 3 and Git.
+The check extracts the ZIP under a temporary name with spaces, compiles and runs C/C++ code,
+checks an explicit sysroot, installs a pinned JSON grammar through Emacs, parses JSON, and runs
+a native-compiled Lisp function. Only the initial clone needs network access.
+
+```powershell
+git clone https://github.com/tree-sitter/tree-sitter-json.git tree-sitter-json
+py -3 scripts/tests/test-packaged-gcc.py path/to/full.zip tree-sitter-json
+```
+
 Regarding the extensions to Emacs and third-party utilities:
 
 - They can be built separately from Emacs.
